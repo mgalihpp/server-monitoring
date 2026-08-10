@@ -116,7 +116,7 @@ model AlertConfig {
 model Metric {
   id       String   @id @map("_id")
   serverId String
-  ts       DateTime @index
+  ts       DateTime
   payload  Json              // seluruh metrik detail
   @@index([serverId, ts])
   @@map("metric")
