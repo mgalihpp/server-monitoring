@@ -2,6 +2,8 @@
 
 Monitoring VPS/server via agent Node.js ringan yang berjalan sebagai daemon `systemd` di server, mengumpulkan metrik sistem setiap 15 detik dan menulis langsung ke **MongoDB Atlas**. Dashboard web (Next.js) menampilkan data tersebut.
 
+![VPSentinel Dashboard](.github/dashboard.png)
+
 ## Fitur
 
 - **Agent sistemd daemon**: berjalan di VPS, tanpa node_modules (di-bundle jadi satu file), tanpa API gateway — agent menulis langsung ke MongoDB.
