@@ -1,0 +1,16 @@
+name: Telemetry alerts
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger alerts job
+        run: >
+          curl -sSf -X POST
+          "${{ secrets.APP_URL }}/api/cron?job=alerts"
+          -H "x-cron-secret: ${{ secrets.CRON_SECRET }}"

@@ -1,3 +1,4 @@
+import { alertsRouter } from "@/server/trpc/routers/alerts-router";
 import { authRouter } from "@/server/trpc/routers/auth-router";
 import { metricsRouter } from "@/server/trpc/routers/metrics-router";
 import { serverRouter } from "@/server/trpc/routers/server-router";
@@ -19,6 +20,7 @@ export const appRouter = createTRPCRouter({
   }),
 
   account: authRouter,
+  alerts: alertsRouter,
   server: serverRouter,
   metrics: metricsRouter,
 });

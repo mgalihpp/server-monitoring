@@ -58,7 +58,17 @@ Salin dari `.env` yang ada atau buat sendiri dengan kunci berikut:
 | `VPS_HOST`, `VPS_PORT`, `VPS_USERNAME`, `VPS_PASSWORD`, `VPS_NAME` | deploy agent |
 | `ADMIN_EMAIL` | deploy agent (harus user yang sudah terdaftar) |
 | `ADMIN_PASSWORD` | pembuatan admin (optional) |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | notifikasi Telegram (future) |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | notifikasi & digest Telegram |
+| `CRON_SECRET` | proteksi route `/api/cron` yang dipanggil GitHub Actions |
+
+### Scheduled jobs (GitHub Actions)
+
+Workflow `.github/workflows/telemetry-alerts.yml` (tiap 5 menit) dan
+`telemetry-digest.yml` (harian 07:00 UTC) memanggil `POST /api/cron` di URL deploy.
+Tambahkan dua secrets di repo GitHub:
+
+- `APP_URL` — URL web app yang sudah di-deploy (mis. `https://xxx.vercel.app`)
+- `CRON_SECRET` — nilai yang sama dengan `CRON_SECRET` di env web app
 
 ### Deploy agent ke VPS
 
@@ -109,9 +119,9 @@ Unit test hanya untuk agent (`bun test agent/`), 21 test — config, collector, 
 - [x] Auth (better-auth email/password) + tRPC stack
 - [x] Agent pengumpul metrik, rollup, alert, heartbeat (deployed ke VPS)
 - [x] TTL & retensi data
-- [ ] Dashboard web (kueri `metric`/`metric_rollup` via tRPC, chart)
-- [ ] Halaman manajemen server & konfigurasi alert
-- [ ] Notifikasi (Telegram/email)
+- [x] Dashboard web (kueri `metric`/`metric_rollup` via tRPC, chart)
+- [x] Halaman manajemen server & konfigurasi alert
+- [x] Notifikasi (Telegram) — alert threshold, offline/online, digest harian
 - [ ] Hardening: restricted MongoDB user untuk agent
 
 ## Lisensi

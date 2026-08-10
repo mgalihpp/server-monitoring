@@ -1,6 +1,12 @@
 "use client";
 
-import { Activity, LayoutDashboard, LogOut, Server } from "lucide-react";
+import {
+  Activity,
+  BellRing,
+  LayoutDashboard,
+  LogOut,
+  Server,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -84,6 +90,18 @@ export function DashboardShell({
                 <Link href="/dashboard">
                   <LayoutDashboard />
                   <span>Overview</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/alerts"}
+                className="h-10 rounded-xl"
+              >
+                <Link href="/alerts">
+                  <BellRing />
+                  <span>Alerts</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
