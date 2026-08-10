@@ -109,6 +109,7 @@ export function createMongoDb(config: AgentConfig): MetricDb {
         value: doc.value,
         threshold: doc.threshold,
         status: "triggered",
+        notified: false,
         createdAt: new Date(),
       });
     },
@@ -117,7 +118,7 @@ export function createMongoDb(config: AgentConfig): MetricDb {
         .alert()
         .updateMany(
           { serverId: config.serverId, type, status: "triggered" },
-          { $set: { status: "resolved" } },
+          { $set: { status: "resolved", notified: false } },
         );
     },
     async updateHeartbeat() {

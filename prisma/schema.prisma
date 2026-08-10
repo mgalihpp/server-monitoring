@@ -132,6 +132,7 @@ model Alert {
   value     Float
   threshold Float
   status    String   @default("triggered")
+  notified  Boolean  @default(false)
   createdAt DateTime @default(now())
   @@index([serverId, createdAt])
   @@map("alert")
