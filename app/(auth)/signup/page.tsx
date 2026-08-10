@@ -24,8 +24,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/features/auth/lib/auth-client";
 import {
-  signUpSchema,
   type SignUpValues,
+  signUpSchema,
 } from "@/features/auth/schemas/sign-up";
 
 export default function SignUpPage() {
@@ -74,7 +74,7 @@ export default function SignUpPage() {
             Start monitoring your VPS in minutes.
           </CardDescription>
         </CardHeader>
-        <form onSubmit={onSubmit}>
+        <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <CardContent className="flex flex-col gap-4">
             <Field>
               <FieldLabel htmlFor="name">Name</FieldLabel>
@@ -96,9 +96,7 @@ export default function SignUpPage() {
                     />
                   )}
                 />
-                <FieldError
-                  errors={errors.name ? [errors.name] : undefined}
-                />
+                <FieldError errors={errors.name ? [errors.name] : undefined} />
               </FieldContent>
             </Field>
             <Field>

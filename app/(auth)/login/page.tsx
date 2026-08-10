@@ -24,8 +24,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/features/auth/lib/auth-client";
 import {
-  signInSchema,
   type SignInValues,
+  signInSchema,
 } from "@/features/auth/schemas/sign-in";
 
 export default function LoginPage() {
@@ -69,7 +69,7 @@ export default function LoginPage() {
           <CardTitle>Welcome back</CardTitle>
           <CardDescription>Sign in to your VPSentinel account.</CardDescription>
         </CardHeader>
-        <form onSubmit={onSubmit}>
+        <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <CardContent className="flex flex-col gap-4">
             <Field>
               <FieldLabel htmlFor="email">Email</FieldLabel>
