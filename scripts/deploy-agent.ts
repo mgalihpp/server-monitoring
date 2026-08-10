@@ -169,10 +169,20 @@ async function main() {
   });
 
   console.log("Writing systemd unit + starting service...");
-  const unit = systemdUnit(nodeBin);
-  await exec(
-    `printf '%s' ${JSON.stringify(unit)} > /etc/systemd/system/vpsentinel-agent.service`,
-  );
+  writeFileSync("dist/vpsentinel-agent.service", systemdUnit(nodeBin));
+  await new Promise<void>((resolve, reject) => {
+    client.sftp((err, sftp) => {
+      if (err) return reject(err);
+      sftp.fastPut(
+        "dist/vpsentinel-agent.service",
+        "/etc/systemd/system/vpsentinel-agent.service",
+        (unitErr) => {
+          if (unitErr) return reject(unitErr);
+          resolve();
+        },
+      );
+    });
+  });
   await exec("systemctl daemon-reload");
   await exec("systemctl enable --now vpsentinel-agent");
   const status = await exec("systemctl is-active vpsentinel-agent");
