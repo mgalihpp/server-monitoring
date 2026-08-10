@@ -1,4 +1,6 @@
 import { authRouter } from "@/server/trpc/routers/auth-router";
+import { metricsRouter } from "@/server/trpc/routers/metrics-router";
+import { serverRouter } from "@/server/trpc/routers/server-router";
 import {
   createTRPCRouter,
   protectedProcedure,
@@ -17,6 +19,8 @@ export const appRouter = createTRPCRouter({
   }),
 
   account: authRouter,
+  server: serverRouter,
+  metrics: metricsRouter,
 });
 
 export type AppRouter = typeof appRouter;
