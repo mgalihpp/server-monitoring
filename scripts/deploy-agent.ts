@@ -100,10 +100,17 @@ async function main() {
       metric: "metric",
       metricRollup: "metric_rollup",
       alert: "alert",
+      pm2Process: "pm2_process",
+      pm2Log: "pm2_log",
+      pm2LogState: "pm2_log_state",
     },
     intervalMs: 15_000,
     syncIntervalMs: 300_000,
     heartbeatIntervalMs: 60_000,
+    pm2ProcessIntervalMs: 30_000,
+    pm2LogIntervalMs: 5_000,
+    pm2MaxLinesPerPoll: 200,
+    pm2Bin: "pm2",
   };
   writeFileSync("dist/agent-config.json", JSON.stringify(config, null, 2));
 
@@ -146,6 +153,13 @@ async function main() {
     );
   }
   const nodeBin = (await exec("which node")).trim();
+  try {
+    await exec("command -v pm2");
+  } catch {
+    console.warn(
+      "Warning: pm2 was not found; PM2 monitoring will be unavailable.",
+    );
+  }
 
   console.log("Uploading bundle + config...");
   await new Promise<void>((resolve, reject) => {

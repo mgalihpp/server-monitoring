@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type Document, MongoClient } from "mongodb";
 import type { AgentConfig } from "./config";
 import type {
@@ -6,6 +7,9 @@ import type {
   MetricDb,
   MetricPayload,
   OsPayload,
+  Pm2LogDoc,
+  Pm2LogState,
+  Pm2ProcessDoc,
 } from "./types";
 
 /** Docs stored by the agent; `_id` is the plain string serverId. */
@@ -18,6 +22,21 @@ interface ServerDoc extends Document {
   lastSeenAt?: Date;
 }
 
+interface Pm2LogStoredDoc extends Document {
+  _id: string;
+  serverId: string;
+  app: string;
+  stream: string;
+  ts: Date;
+  message: string;
+}
+
+interface Pm2LogStateStoredDoc extends Document {
+  _id: string;
+  serverId: string;
+  offsets: Pm2LogState;
+}
+
 export function createMongoDb(config: AgentConfig): MetricDb {
   const client = new MongoClient(config.mongodbUri);
   const database = () => client.db(config.dbName);
@@ -27,6 +46,13 @@ export function createMongoDb(config: AgentConfig): MetricDb {
     metric: () => database().collection(config.collections.metric),
     metricRollup: () => database().collection(config.collections.metricRollup),
     alert: () => database().collection(config.collections.alert),
+    pm2Process: () => database().collection(config.collections.pm2Process),
+    pm2Log: () =>
+      database().collection<Pm2LogStoredDoc>(config.collections.pm2Log),
+    pm2LogState: () =>
+      database().collection<Pm2LogStateStoredDoc>(
+        config.collections.pm2LogState,
+      ),
   };
 
   const DEFAULTS: AlertConfig = {
@@ -128,6 +154,66 @@ export function createMongoDb(config: AgentConfig): MetricDb {
           { _id: config.serverId },
           { $set: { lastSeenAt: new Date() } },
         );
+    },
+    async upsertPm2Process(doc: Pm2ProcessDoc) {
+      await col.pm2Process().updateOne(
+        { serverId: config.serverId, app: doc.app },
+        {
+          $set: {
+            serverId: config.serverId,
+            app: doc.app,
+            pmId: doc.pmId,
+            pid: doc.pid,
+            status: doc.status,
+            restarts: doc.restarts,
+            uptime: doc.uptime,
+            cpu: doc.cpu,
+            mem: doc.mem,
+            updatedAt: new Date(),
+          },
+          $setOnInsert: { _id: randomUUID(), createdAt: new Date() },
+        },
+        { upsert: true },
+      );
+    },
+    async removePm2Processes(activeApps: string[]) {
+      await col.pm2Process().deleteMany({
+        serverId: config.serverId,
+        app: { $nin: activeApps },
+      });
+    },
+    async getPm2LogState(): Promise<Pm2LogState> {
+      const found = await col
+        .pm2LogState()
+        .findOne({ serverId: config.serverId });
+      return found &&
+        typeof found.offsets === "object" &&
+        found.offsets !== null
+        ? (found.offsets as Pm2LogState)
+        : {};
+    },
+    async savePm2LogState(offsets: Pm2LogState) {
+      await col.pm2LogState().updateOne(
+        { serverId: config.serverId },
+        {
+          $set: { serverId: config.serverId, offsets },
+          $setOnInsert: { _id: randomUUID() },
+        },
+        { upsert: true },
+      );
+    },
+    async insertPm2Logs(docs: Pm2LogDoc[]) {
+      if (!docs.length) return;
+      await col.pm2Log().insertMany(
+        docs.map((doc) => ({
+          _id: randomUUID(),
+          serverId: config.serverId,
+          app: doc.app,
+          stream: doc.stream,
+          ts: doc.ts,
+          message: doc.message,
+        })),
+      );
     },
   };
 }

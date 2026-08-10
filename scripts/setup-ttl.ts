@@ -31,6 +31,13 @@ async function main() {
       partialFilterExpression: { bucket: "1m" },
     },
   );
+
+  await db
+    .collection("pm2_log")
+    .createIndex(
+      { ts: 1 },
+      { name: "ttl_pm2_log_ts", expireAfterSeconds: 7 * 24 * 3600 },
+    );
   await db.collection("metric_rollup").createIndex(
     { startAt: 1 },
     {

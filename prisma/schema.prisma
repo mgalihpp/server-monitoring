@@ -137,3 +137,41 @@ model Alert {
   @@index([serverId, createdAt])
   @@map("alert")
 }
+
+model Pm2Process {
+  id       String   @id @map("_id")
+  serverId String
+  app      String
+  pmId     Int
+  pid      Int?
+  status   String
+  restarts Int
+  uptime   Float?
+  cpu      Float?
+  mem      Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([serverId, app])
+  @@map("pm2_process")
+}
+
+model Pm2Log {
+  id       String   @id @map("_id")
+  serverId String
+  app      String
+  stream   String
+  ts       DateTime
+  message  String
+
+  @@index([serverId, app, ts])
+  @@map("pm2_log")
+}
+
+model Pm2LogState {
+  id       String @id @map("_id")
+  serverId String @unique
+  offsets  Json
+
+  @@map("pm2_log_state")
+}

@@ -11,6 +11,9 @@ export interface AgentConfig {
     metric: string;
     metricRollup: string;
     alert: string;
+    pm2Process: string;
+    pm2Log: string;
+    pm2LogState: string;
   };
   /** collect tick interval */
   intervalMs: number;
@@ -18,6 +21,10 @@ export interface AgentConfig {
   syncIntervalMs: number;
   /** how often to update Server.lastSeenAt */
   heartbeatIntervalMs: number;
+  pm2ProcessIntervalMs: number;
+  pm2LogIntervalMs: number;
+  pm2MaxLinesPerPoll: number;
+  pm2Bin: string;
 }
 
 export const DEFAULT_COLLECTIONS = {
@@ -26,6 +33,9 @@ export const DEFAULT_COLLECTIONS = {
   metric: "metric",
   metricRollup: "metric_rollup",
   alert: "alert",
+  pm2Process: "pm2_process",
+  pm2Log: "pm2_log",
+  pm2LogState: "pm2_log_state",
 } as const;
 
 export function loadConfig(path?: string): AgentConfig {
@@ -94,9 +104,28 @@ export function parseConfig(raw: unknown): AgentConfig {
         typeof collections.alert === "string"
           ? collections.alert
           : DEFAULT_COLLECTIONS.alert,
+      pm2Process:
+        typeof collections.pm2Process === "string"
+          ? collections.pm2Process
+          : DEFAULT_COLLECTIONS.pm2Process,
+      pm2Log:
+        typeof collections.pm2Log === "string"
+          ? collections.pm2Log
+          : DEFAULT_COLLECTIONS.pm2Log,
+      pm2LogState:
+        typeof collections.pm2LogState === "string"
+          ? collections.pm2LogState
+          : DEFAULT_COLLECTIONS.pm2LogState,
     },
     intervalMs: numberOr("intervalMs", 15_000),
     syncIntervalMs: numberOr("syncIntervalMs", 300_000),
     heartbeatIntervalMs: numberOr("heartbeatIntervalMs", 60_000),
+    pm2ProcessIntervalMs: numberOr("pm2ProcessIntervalMs", 30_000),
+    pm2LogIntervalMs: numberOr("pm2LogIntervalMs", 5_000),
+    pm2MaxLinesPerPoll: numberOr("pm2MaxLinesPerPoll", 200),
+    pm2Bin:
+      typeof obj.pm2Bin === "string" && obj.pm2Bin.length > 0
+        ? obj.pm2Bin
+        : "pm2",
   };
 }

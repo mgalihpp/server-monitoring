@@ -17,6 +17,9 @@ Database MongoDB Atlas bernama **`monitoring`** (nilai dari `DATABASE_URL` di `.
 | `metric` | `Metric` | agent | Metrik mentah, satu dokumen per tick (15 detik). |
 | `metric_rollup` | `MetricRollup` | agent | Rollup agregat 1m / 5m. |
 | `alert` | `Alert` | agent | Riwayat alert (triggered / resolved). |
+| `pm2_process` | `Pm2Process` | agent | Status terkini tiap app PM2 per server. |
+| `pm2_log` | `Pm2Log` | agent | Baris stdout/stderr PM2, retensi 7 hari. |
+| `pm2_log_state` | `Pm2LogState` | agent | Offset + inode file log untuk resume tanpa duplikasi. |
 
 ## Kunci desain
 
@@ -37,6 +40,7 @@ bun run deploy:ttl   # = tsx --env-file=.env scripts/setup-ttl.ts
 | `metric` | `ttl_metric_ts` | `ts` | 604800 (7 hari) | — | raw disimpan 7 hari |
 | `metric_rollup` | `ttl_rollup_1m` | `startAt` | 2592000 (30 hari) | `{ bucket: "1m" }` | rollup 1m 30 hari |
 | `metric_rollup` | `ttl_rollup_5m` | `startAt` | 7776000 (90 hari) | `{ bucket: "5m" }` | rollup 5m 90 hari |
+| `pm2_log` | `ttl_pm2_log_ts` | `ts` | 604800 (7 hari) | — | PM2 logs 7 hari |
 
 Partial TTL index memungkinkan satu koleksi (`metric_rollup`) punya dua kebijakan kedaluwarsa berbeda berdasarkan nilai `bucket`.
 
@@ -129,4 +133,51 @@ db.alert.find({ serverId: "<id>", status: "triggered" })
 // cek TTL
 db.metric.getIndexes()
 db.metric_rollup.getIndexes()
+```
+
+## Contoh PM2
+
+### `pm2_process`
+
+```json
+{
+  "_id": "...",
+  "serverId": "ad939984-...",
+  "app": "api",
+  "pmId": 0,
+  "pid": 1234,
+  "status": "online",
+  "restarts": 2,
+  "uptime": 1723456789000,
+  "cpu": 1.4,
+  "mem": 52428800
+}
+```
+
+### `pm2_log`
+
+```json
+{
+  "_id": "...",
+  "serverId": "ad939984-...",
+  "app": "api",
+  "stream": "out",
+  "ts": "2026-08-10T...",
+  "message": "request completed"
+}
+```
+
+`ts` adalah waktu agent membaca baris. PM2 tidak menyediakan timestamp write asli kecuali `log_date_format` dikonfigurasi.
+
+### `pm2_log_state`
+
+```json
+{
+  "_id": "...",
+  "serverId": "ad939984-...",
+  "offsets": {
+    "api:out": { "ino": 123456, "offset": 98765 },
+    "api:err": { "ino": 123457, "offset": 12 }
+  }
+}
 ```

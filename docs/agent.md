@@ -14,6 +14,7 @@ Agent Node.js yang berjalan sebagai daemon `systemd` di VPS pengguna, mengumpulk
 | `agent/src/db.ts` | `createMongoDb(config)` → implementasi `MetricDb` via driver `mongodb`. |
 | `agent/src/heartbeat.ts` | `startHeartbeat(db, intervalMs)` → update `Server.lastSeenAt`; error di-swallow. |
 | `agent/src/sync.ts` | `startConfigSync(db, intervalMs, onChange)` → poll `AlertConfig`, log tiap perubahan. |
+| `agent/src/pm2.ts` | `createPm2Collector(...)` → poll status PM2 dan tail stdout/stderr dengan offset persisten. |
 | `agent/src/index.ts` | `main()` — orchestrate semuanya (bootstrap, tick loop, shutdown handlers). |
 
 ## Konfigurasi
@@ -26,10 +27,14 @@ File JSON di `/opt/vpsentinel/config.json` (dibuat oleh deploy script, chmod 600
   "token": "hex-64",                  // wajib (Server.token)
   "mongodbUri": "mongodb+srv://...",  // wajib
   "dbName": "monitoring",             // default "monitoring"
-  "collections": { /* nama 5 koleksi, default: server, alert_config, metric, metric_rollup, alert */ },
+  "collections": { /* koleksi monitoring + pm2_process, pm2_log, pm2_log_state */ },
   "intervalMs": 15000,                // tick koleksi
   "syncIntervalMs": 300000,           // sync AlertConfig
-  "heartbeatIntervalMs": 60000        // heartbeat
+  "heartbeatIntervalMs": 60000,       // heartbeat
+  "pm2ProcessIntervalMs": 30000,
+  "pm2LogIntervalMs": 5000,
+  "pm2MaxLinesPerPoll": 200,
+  "pm2Bin": "pm2"
 }
 ```
 
@@ -63,6 +68,15 @@ Field yang hilang → fallback default; `serverId`/`token`/`mongodbUri` wajib (e
 - Jika `enabled: false` → evaluasi di-skip.
 - Diuji dengan fake DB (21 test total).
 
+### PM2
+- Setiap 30 detik agent menjalankan `pm2 jlist`, meng-upsert status proses, menghapus app yang sudah tidak aktif, dan menyimpan path stdout/stderr di cache.
+- Setiap 5 detik agent men-tail file log dari offset terakhir. State `{ ino, offset }` disimpan di `pm2_log_state` sehingga restart agent tidak menggandakan baris.
+- Inode yang berubah (logrotate) atau offset yang lebih besar dari ukuran file (truncate) mereset pembacaan ke byte 0. Baris terakhir tanpa newline ditahan sampai lengkap.
+- Maksimal 200 baris per poll. Offset hanya maju setelah `insertMany` berhasil; file yang hilang dilewati dan state-nya dihapus.
+- Error PM2 dilog sekali saat transisi gagal dan sekali saat pulih. PM2 tidak terpasang atau daemon tidak tersedia tidak menghentikan agent; dashboard menampilkan `PM2 not detected`.
+- Fitur ini menggunakan satu `PM2_HOME`/user, bukan banyak daemon PM2 per user.
+- Timestamp log adalah waktu agent membaca baris, bukan waktu aplikasi menulisnya.
+
 ### Error handling
 - `tick()` membungkus error → log `[agent] tick failed: ...`, agent tidak mati.
 - Heartbeat & sync menangkap error sendiri.
@@ -88,7 +102,8 @@ ADMIN_EMAIL         # email user yang ada di DB (untuk Server.userId)
 5. SSH (ssh2, password auth): `mkdir -p /opt/vpsentinel`; pastikan `node` ada (kalau tidak, install via nodesource).
 6. SFTP upload `agent.js` → `/opt/vpsentinel/agent.js` dan `config.json` (chmod 600).
 7. SFTP upload systemd unit → `/etc/systemd/system/vpsentinel-agent.service`.
-8. `systemctl daemon-reload && systemctl enable --now vpsentinel-agent`; cetak `Service status: active` dan `Server id: <id>`.
+8. Cek `command -v pm2`; jika tidak ada, cetak warning non-fatal.
+9. `systemctl daemon-reload && systemctl enable --now vpsentinel-agent`; cetak `Service status: active` dan `Server id: <id>`.
 
 > Script idempotent untuk server yang sama (re-deploy tidak membuat `Server` baru).
 

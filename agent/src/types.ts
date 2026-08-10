@@ -85,6 +85,33 @@ export interface RollupDoc {
   payload: MetricPayload;
 }
 
+export interface Pm2ProcessDoc {
+  app: string;
+  pmId: number;
+  pid: number | null;
+  status: string;
+  restarts: number;
+  uptime: number | null;
+  cpu: number | null;
+  mem: number | null;
+}
+
+export type Pm2LogStream = "out" | "err";
+
+export interface Pm2LogDoc {
+  app: string;
+  stream: Pm2LogStream;
+  ts: Date;
+  message: string;
+}
+
+export interface Pm2LogOffset {
+  ino: number;
+  offset: number;
+}
+
+export type Pm2LogState = Record<string, Pm2LogOffset>;
+
 /** DB abstraction so rollup/alerts are unit-testable with an in-memory fake. */
 export interface MetricDb {
   connect(): Promise<void>;
@@ -100,4 +127,9 @@ export interface MetricDb {
   }): Promise<void>;
   resolveAlert(type: AlertType): Promise<void>;
   updateHeartbeat(): Promise<void>;
+  upsertPm2Process(doc: Pm2ProcessDoc): Promise<void>;
+  removePm2Processes(activeApps: string[]): Promise<void>;
+  getPm2LogState(): Promise<Pm2LogState>;
+  savePm2LogState(offsets: Pm2LogState): Promise<void>;
+  insertPm2Logs(docs: Pm2LogDoc[]): Promise<void>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Activity,
   Cpu,
   Gauge,
   HardDrive,
@@ -11,6 +12,7 @@ import {
   Thermometer,
   TimerReset,
 } from "lucide-react";
+import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -164,6 +166,16 @@ export function ServerDetail({
             ))}
           </SelectContent>
         </Select>
+        <Button
+          asChild
+          variant="outline"
+          className="w-full rounded-xl md:w-auto"
+        >
+          <Link href={`/dashboard/${serverId}/logs`}>
+            <Activity className="mr-2 size-4" />
+            PM2 Logs
+          </Link>
+        </Button>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {latest ? (

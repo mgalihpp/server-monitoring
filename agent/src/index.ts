@@ -3,6 +3,7 @@ import { createCollector } from "./collector";
 import { loadConfig } from "./config";
 import { createMongoDb } from "./db";
 import { startHeartbeat } from "./heartbeat";
+import { createPm2Collector } from "./pm2";
 import { createRollupAccumulator } from "./rollup";
 import { startConfigSync } from "./sync";
 import type { AlertConfig } from "./types";
@@ -56,6 +57,15 @@ async function main() {
     );
   });
   const stopHeartbeat = startHeartbeat(db, config.heartbeatIntervalMs);
+  const pm2 = createPm2Collector({
+    serverId: config.serverId,
+    db,
+    processIntervalMs: config.pm2ProcessIntervalMs,
+    logIntervalMs: config.pm2LogIntervalMs,
+    maxLinesPerPoll: config.pm2MaxLinesPerPoll,
+    pm2Bin: config.pm2Bin,
+  });
+  pm2.start();
 
   const tick = async () => {
     try {
@@ -78,6 +88,7 @@ async function main() {
     clearInterval(tickTimer);
     stopSync();
     stopHeartbeat();
+    pm2.stop();
     await db.close();
     process.exit(0);
   };

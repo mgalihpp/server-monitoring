@@ -1,6 +1,7 @@
 import { alertsRouter } from "@/server/trpc/routers/alerts-router";
 import { authRouter } from "@/server/trpc/routers/auth-router";
 import { metricsRouter } from "@/server/trpc/routers/metrics-router";
+import { pm2Router } from "@/server/trpc/routers/pm2-router";
 import { serverRouter } from "@/server/trpc/routers/server-router";
 import {
   createTRPCRouter,
@@ -23,6 +24,7 @@ export const appRouter = createTRPCRouter({
   alerts: alertsRouter,
   server: serverRouter,
   metrics: metricsRouter,
+  pm2: pm2Router,
 });
 
 export type AppRouter = typeof appRouter;
