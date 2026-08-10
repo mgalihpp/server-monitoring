@@ -112,7 +112,7 @@ export function Pm2LogsView({
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Card className="rounded-2xl border-border/70 bg-card/70">
-          <CardContent className="flex items-center gap-4 p-4">
+          <CardContent className="flex flex-col items-center gap-2 p-4 text-center">
             <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">
               <Activity className="size-5" />
             </span>
@@ -130,7 +130,7 @@ export function Pm2LogsView({
           </CardContent>
         </Card>
         <Card className="rounded-2xl border-border/70 bg-card/70">
-          <CardContent className="flex items-center gap-4 p-4">
+          <CardContent className="flex flex-col items-center gap-2 p-4 text-center">
             <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <ListTree className="size-5" />
             </span>
@@ -145,7 +145,7 @@ export function Pm2LogsView({
           </CardContent>
         </Card>
         <Card className="rounded-2xl border-border/70 bg-card/70">
-          <CardContent className="flex items-center gap-4 p-4">
+          <CardContent className="flex flex-col items-center gap-2 p-4 text-center">
             <span className="flex size-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-300">
               <FileCode2 className="size-5" />
             </span>
