@@ -11,7 +11,11 @@
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "agent:build": "bun run scripts/build-agent.ts",
+    "agent:test": "bun test agent/",
+    "deploy:agent": "bun run scripts/deploy-agent.ts",
+    "deploy:ttl": "bun run scripts/setup-ttl.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
