@@ -70,3 +70,69 @@ model Verification {
 
   @@map("verification")
 }
+
+// ==========================================================================
+// VPSentinel monitoring models
+// ==========================================================================
+
+model Server {
+  id         String   @id @map("_id")
+  name       String
+  ipAddress  String?
+  token      String   @unique
+  userId     String
+  hostname   String?
+  osInfo     Json?
+  status     String   @default("active")
+  lastSeenAt DateTime?
+  createdAt  DateTime @default(now())
+  @@map("server")
+}
+
+model AlertConfig {
+  id            String  @id @map("_id")
+  serverId      String  @unique
+  thresholdCpu  Float   @default(90)
+  thresholdMem  Float   @default(90)
+  thresholdDisk Float   @default(90)
+  enabled       Boolean @default(true)
+  @@map("alert_config")
+}
+
+model Metric {
+  id       String   @id @map("_id")
+  serverId String
+  ts       DateTime
+  payload  Json
+  @@index([serverId, ts])
+  @@map("metric")
+}
+
+model MetricRollup {
+  id       String   @id @map("_id")
+  serverId String
+  bucket   String
+  startAt  DateTime
+  avgCpu   Float
+  avgMem   Float
+  avgDisk  Float
+  maxCpu   Float
+  maxMem   Float
+  netRx    Float
+  netTx    Float
+  payload  Json
+  @@index([serverId, bucket, startAt])
+  @@map("metric_rollup")
+}
+
+model Alert {
+  id        String   @id @map("_id")
+  serverId  String
+  type      String
+  value     Float
+  threshold Float
+  status    String   @default("triggered")
+  createdAt DateTime @default(now())
+  @@index([serverId, createdAt])
+  @@map("alert")
+}
