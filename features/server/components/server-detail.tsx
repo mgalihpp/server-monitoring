@@ -66,7 +66,7 @@ function LiveCard({
           {icon}
           {label}
         </CardTitle>
-        <span className="size-2 rounded-full bg-primary shadow-[0_0_12px] shadow-primary/70" />
+        <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_12px] shadow-emerald-400/70" />
       </CardHeader>
       <CardContent className="pb-5">
         <span className="font-mono text-3xl font-semibold tracking-[-0.06em]">

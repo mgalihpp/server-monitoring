@@ -147,7 +147,7 @@ export function ServerList({ initialData }: { initialData: ServerListItem[] }) {
             </CardContent>
             <div className="mt-5 flex items-center justify-between border-t px-6 py-4 text-xs text-muted-foreground">
               <span>Open telemetry</span>
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 group-hover:text-primary group-hover:dark:text-chart-2" />
             </div>
           </Card>
         </Link>
