@@ -46,10 +46,10 @@ export function AlertHistory({ serverId }: { serverId: string }) {
         )}
       </div>
       {alerts.length ? (
-        <div className="overflow-x-auto rounded-xl border border-border/60">
+        <div className="max-h-[22rem] overflow-x-auto overflow-y-auto rounded-xl border border-border/60">
           <Table>
             <TableHeader>
-              <TableRow>
+              <TableRow className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
                 <TableHead>Signal</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">When</TableHead>

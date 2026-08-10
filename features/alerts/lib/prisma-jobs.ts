@@ -23,7 +23,7 @@ export function prismaAlertsDb(prisma: PrismaClient): AlertsJobDb {
     },
     async listUnnotifiedAlerts() {
       const alerts = await prisma.alert.findMany({
-        where: { notified: false },
+        where: { notified: { not: true } },
       });
       return alerts.map((alert) => ({
         id: alert.id,
