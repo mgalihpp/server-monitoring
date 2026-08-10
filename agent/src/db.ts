@@ -31,6 +31,17 @@ interface Pm2LogStoredDoc extends Document {
   message: string;
 }
 
+interface AlertStoredDoc extends Document {
+  _id?: string;
+  serverId: string;
+  type: string;
+  value: number;
+  threshold: number;
+  status: string;
+  notified: boolean;
+  createdAt: Date;
+}
+
 interface Pm2LogStateStoredDoc extends Document {
   _id: string;
   serverId: string;
@@ -45,7 +56,8 @@ export function createMongoDb(config: AgentConfig): MetricDb {
     alertConfig: () => database().collection(config.collections.alertConfig),
     metric: () => database().collection(config.collections.metric),
     metricRollup: () => database().collection(config.collections.metricRollup),
-    alert: () => database().collection(config.collections.alert),
+    alert: () =>
+      database().collection<AlertStoredDoc>(config.collections.alert),
     pm2Process: () => database().collection(config.collections.pm2Process),
     pm2Log: () =>
       database().collection<Pm2LogStoredDoc>(config.collections.pm2Log),
@@ -130,6 +142,7 @@ export function createMongoDb(config: AgentConfig): MetricDb {
       threshold: number;
     }) {
       await col.alert().insertOne({
+        _id: randomUUID(),
         serverId: config.serverId,
         type: doc.type,
         value: doc.value,

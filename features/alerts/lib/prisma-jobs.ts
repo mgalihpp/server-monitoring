@@ -35,10 +35,19 @@ export function prismaAlertsDb(prisma: PrismaClient): AlertsJobDb {
         notified: alert.notified,
       }));
     },
-    async markNotified(alertIds) {
-      await prisma.alert.updateMany({
-        where: { id: { in: alertIds } },
-        data: { notified: true },
+    async markNotified(_alertIds, cutoff) {
+      await prisma.$runCommandRaw({
+        update: "alert",
+        updates: [
+          {
+            q: {
+              notified: { $ne: true },
+              $expr: { $lte: ["$createdAt", { $toDate: cutoff }] },
+            },
+            u: { $set: { notified: true } },
+            multi: true,
+          },
+        ],
       });
     },
   };

@@ -48,7 +48,7 @@ export interface AlertsJobDb {
   setStatus(serverId: string, status: "active" | "offline"): Promise<void>;
   insertAlert(doc: InsertAlertDoc): Promise<void>;
   listUnnotifiedAlerts(): Promise<AlertRow[]>;
-  markNotified(alertIds: string[]): Promise<void>;
+  markNotified(alertIds: string[], cutoff: Date): Promise<void>;
 }
 
 export interface AlertsJobResult {
@@ -107,7 +107,7 @@ export async function runAlertsJob(
       notifiedIds.push(alert.id);
     }
   }
-  if (notifiedIds.length) await db.markNotified(notifiedIds);
+  if (notifiedIds.length) await db.markNotified(notifiedIds, now);
   return { notificationsSent, offlineTransitions: transitions.length };
 }
 
