@@ -16,7 +16,7 @@ export default async function DashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary dark:text-chart-2">
             Fleet overview
           </p>
           <h1 className="text-3xl font-semibold tracking-[-0.04em] md:text-4xl">
