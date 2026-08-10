@@ -10,7 +10,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # VPSentinel (server-monitoring)
 
-Next.js 16 App Router + React 19 monitoring app. Auth + tRPC + Prisma (MongoDB) stack.
+Next.js 16 App Router + React 19 monitoring app. Auth + tRPC + Prisma (MongoDB) stack. A Node.js agent (`agent/`) runs as a `systemd` daemon on the user's VPS, collecting system metrics every 15s and writing them directly to MongoDB Atlas.
+
+## Docs
+
+- `docs/architecture.md` — overall architecture (web app + agent + MongoDB).
+- `docs/agent.md` — agent modules, config, payload, deployment, ops, gotchas.
+- `docs/database.md` — collections, TTL indexes, retentions, example docs.
+- `docs/superpowers/specs/` + `docs/superpowers/plans/` — design specs & implementation plans.
 
 ## Commands
 
@@ -18,8 +25,9 @@ Next.js 16 App Router + React 19 monitoring app. Auth + tRPC + Prisma (MongoDB) 
 - **After writing/editing any code, ALWAYS run both gates:**
   - `bun run lint --write` — biome check with auto-fix (formats + organizes imports)
   - `bunx tsc --noEmit` — typecheck (no `tsc` npm script exists; use `bunx`)
-- Other scripts: `bun run dev`, `bun run build`, `bun run db:push`, `bun run db:generate`, `bun run db:studio`.
-- No test suite exists.
+- Tests: `bun test agent/` — bun's built-in runner (bun:test), only for `agent/`. Test files need `/// <reference types="bun-types" />`.
+- Other scripts: `bun run dev`, `bun run build`, `bun run db:push`, `bun run db:generate`, `bun run db:studio`, `bun run agent:build`.
+- Agent deploy/ops: `bun run deploy:agent`, `bun run deploy:ttl` — these use **`tsx` + node**, NOT bun (see gotchas).
 
 ## Stack layout
 
@@ -39,9 +47,21 @@ Next.js 16 App Router + React 19 monitoring app. Auth + tRPC + Prisma (MongoDB) 
 - `postinstall` runs `prisma generate` — a missing/invalid schema breaks `bun install`.
 - After a schema change: `bun run db:generate` then `bun run db:push`.
 
+## Agent gotchas (see `docs/agent.md`)
+
+- Deploy/utility scripts (`scripts/deploy-agent.ts`, `scripts/setup-ttl.ts`) MUST run under **`tsx --env-file=.env`** (node), NOT bun: the `mongodb` driver (`bson`) uses `node:v8` APIs Bun doesn't implement (`NotImplementedError`).
+- Because package.json is CJS for tsx, **no top-level await** in `scripts/*.ts` — wrap in `async function main()`.
+- `tsx` doesn't auto-load `.env` — always pass `--env-file=.env`.
+- TTL indexes in `scripts/setup-ttl.ts` use **explicit names** (`ttl_metric_ts`, `ttl_rollup_1m`, `ttl_rollup_5m`) — two partial indexes on `startAt` otherwise collide on auto-name `startAt_1`.
+- systemd unit file is uploaded via SFTP, not `printf` (printf leaves literal `\n` → `Invalid section header`).
+- Agent tests run under bun (`bun test agent/`); web has no tests.
+- `systeminformation.time()` is synchronous (not a Promise); the module has no default export.
+- `cpu-features` (ssh2 optional native dep) fails to build on Windows — harmless, ssh2 falls back to JS crypto.
+
 ## Env
 
-- `.env` is gitignored and already contains `DATABASE_URL` (Atlas MongoDB), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`. Do not overwrite it or commit secrets.
+- `.env` is gitignored and already contains `DATABASE_URL` (Atlas MongoDB), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, plus `VPS_*`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Do not overwrite it or commit secrets.
+- Deploy requires `VPS_*` + `ADMIN_EMAIL`; `ADMIN_EMAIL` must match an existing registered user.
 
 ## Style
 
