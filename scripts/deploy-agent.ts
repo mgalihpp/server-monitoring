@@ -198,7 +198,9 @@ async function main() {
     });
   });
   await exec("systemctl daemon-reload");
-  await exec("systemctl enable --now vpsentinel-agent");
+  await exec(
+    "systemctl enable vpsentinel-agent && systemctl restart vpsentinel-agent",
+  );
   const status = await exec("systemctl is-active vpsentinel-agent");
   console.log(`Service status: ${status}`);
 

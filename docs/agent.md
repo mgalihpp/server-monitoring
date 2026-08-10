@@ -103,7 +103,7 @@ ADMIN_EMAIL         # email user yang ada di DB (untuk Server.userId)
 6. SFTP upload `agent.js` → `/opt/vpsentinel/agent.js` dan `config.json` (chmod 600).
 7. SFTP upload systemd unit → `/etc/systemd/system/vpsentinel-agent.service`.
 8. Cek `command -v pm2`; jika tidak ada, cetak warning non-fatal.
-9. `systemctl daemon-reload && systemctl enable --now vpsentinel-agent`; cetak `Service status: active` dan `Server id: <id>`.
+9. `systemctl daemon-reload && systemctl enable vpsentinel-agent && systemctl restart vpsentinel-agent`; cetak `Service status: active` dan `Server id: <id>`.
 
 > Script idempotent untuk server yang sama (re-deploy tidak membuat `Server` baru).
 
