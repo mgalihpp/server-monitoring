@@ -2,7 +2,7 @@
 
 import {
   ArrowDownToLine,
-  ChevronDown,
+  ChevronUp,
   CircleAlert,
   FileText,
   Loader2,
@@ -11,7 +11,10 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { oldestFirst } from "@/features/pm2/lib/log-order";
-import { isAwayFromBottom } from "@/features/pm2/lib/log-scroll";
+import {
+  getBottomScrollTop,
+  isAwayFromBottom,
+} from "@/features/pm2/lib/log-scroll";
 import type { RouterOutputs } from "@/lib/trpc/client";
 import { trpc } from "@/lib/trpc/client";
 
@@ -47,6 +50,16 @@ export function Pm2LogViewer({
   }, [liveData]);
 
   useEffect(() => {
+    const viewport = logViewportRef.current;
+    if (viewport) {
+      viewport.scrollTop = getBottomScrollTop(
+        viewport.scrollHeight,
+        viewport.clientHeight,
+      );
+    }
+  }, []);
+
+  useEffect(() => {
     if (!requestedCursor || !olderQuery.data) return;
     const firstTimestamp = olderQuery.data.items[0]?.ts.toISOString();
     setPages((current) => {
@@ -78,6 +91,27 @@ export function Pm2LogViewer({
           <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />{" "}
           live
         </span>
+      </div>
+      <div className="flex justify-center border-b border-white/10 bg-white/[0.02] px-4 py-3">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-8 rounded-lg text-xs text-zinc-400 hover:bg-white/10 hover:text-zinc-100"
+          disabled={!nextCursor || requestedCursor !== null}
+          onClick={() => setRequestedCursor(nextCursor)}
+        >
+          {requestedCursor ? (
+            <Loader2 className="mr-2 size-3.5 animate-spin" />
+          ) : (
+            <ChevronUp className="mr-2 size-3.5" />
+          )}
+          {requestedCursor
+            ? "Loading older"
+            : nextCursor
+              ? "Load older"
+              : "Beginning of retained logs"}
+        </Button>
       </div>
       <div className="relative">
         <div
@@ -140,27 +174,6 @@ export function Pm2LogViewer({
             Scroll to bottom
           </Button>
         ) : null}
-      </div>
-      <div className="flex justify-center border-t border-white/10 bg-white/[0.02] px-4 py-3">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-8 rounded-lg text-xs text-zinc-400 hover:bg-white/10 hover:text-zinc-100"
-          disabled={!nextCursor || requestedCursor !== null}
-          onClick={() => setRequestedCursor(nextCursor)}
-        >
-          {requestedCursor ? (
-            <Loader2 className="mr-2 size-3.5 animate-spin" />
-          ) : (
-            <ChevronDown className="mr-2 size-3.5" />
-          )}
-          {requestedCursor
-            ? "Loading older"
-            : nextCursor
-              ? "Load older"
-              : "Beginning of retained logs"}
-        </Button>
       </div>
     </Card>
   );
