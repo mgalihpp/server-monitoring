@@ -16,7 +16,7 @@ export function TopProcesses({ processes }: { processes: MetricProcess[] }) {
     <Card className="overflow-hidden rounded-2xl border-border/70 bg-card/80">
       <CardHeader className="flex flex-row items-center justify-between pb-3 pt-5">
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
-          <ListFilter className="size-4 text-primary" />
+          <ListFilter className="size-4 text-emerald-700 dark:text-emerald-300" />
           Top processes
         </CardTitle>
         <span className="text-xs text-muted-foreground">sorted by CPU</span>

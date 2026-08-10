@@ -2,10 +2,12 @@
 
 import {
   Cpu,
+  Gauge,
   HardDrive,
   MemoryStick,
   Network,
   Server,
+  Settings2,
   Thermometer,
   TimerReset,
 } from "lucide-react";
@@ -187,7 +189,9 @@ export function ServerDetail({
               percent={latest.diskMax}
             />
             <LiveCard
-              icon={<Network className="size-4" />}
+              icon={
+                <Network className="size-4 text-emerald-700 dark:text-emerald-300" />
+              }
               label="Network"
               value={formatRate(latest.netRx)}
               sub={`${formatRate(latest.netTx)} outbound`}
@@ -232,27 +236,28 @@ export function ServerDetail({
         {latest ? <TopProcesses processes={topProcesses(latest)} /> : null}
         <Card className="rounded-2xl border-border/70 bg-card/80">
           <CardHeader className="pb-3 pt-5">
-            <CardTitle className="text-sm font-medium">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium">
+              <Settings2 className="size-4 text-emerald-700 dark:text-emerald-300" />
               System details
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex items-center gap-3">
-              <TimerReset className="size-4 text-muted-foreground" />
+              <TimerReset className="size-4 text-emerald-700 dark:text-emerald-300" />
               <span className="text-muted-foreground">Uptime</span>
               <span className="ml-auto font-mono text-xs">
                 {latest ? formatDuration(latest.uptime) : "—"}
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <Thermometer className="size-4 text-muted-foreground" />
+              <Thermometer className="size-4 text-emerald-700 dark:text-emerald-300" />
               <span className="text-muted-foreground">CPU temperature</span>
               <span className="ml-auto font-mono text-xs">
                 {latest?.cpuTemp ? `${latest.cpuTemp.toFixed(1)}°C` : "—"}
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <Network className="size-4 text-muted-foreground" />
+              <Gauge className="size-4 text-emerald-700 dark:text-emerald-300" />
               <span className="text-muted-foreground">Connections</span>
               <span className="ml-auto font-mono text-xs">
                 {latest
